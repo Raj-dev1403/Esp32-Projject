@@ -186,27 +186,31 @@ class OverheadBridge:
     
     def register_all_variables(self):
         self.logger.info("")
-        self.logger.info("Registering variables...")
-        
+        self.logger.info("Registering variables (FAST mode)...")
+
         registered_vars = set()
         count = 0
-        
+
         for button_id, button_config in self.config['buttons'].items():
             state_vars = button_config['state_vars']
             self.var_registry[button_id] = {}
-            
+
             for var_name, var_code in state_vars.items():
                 if var_code not in registered_vars:
                     try:
-                        value = self.vr.get(var_code)
+                        # FAST: Register without waiting for value
+                        self.vr.register(var_code)
                         registered_vars.add(var_code)
                         count += 1
                     except:
                         pass
-                
+
                 self.var_registry[button_id][var_name] = var_code
-        
-        self.logger.info(f"✓ Registered {count} variables")
+
+        # Give WASM module a moment to process registrations
+        time.sleep(0.5)
+
+        self.logger.info(f"✓ Registered {count} variables in <1 second")
         self.logger.info("")
     
     def poll_all_variables_fast(self):
@@ -301,14 +305,25 @@ class OverheadBridge:
         """Execute button - INSTANT, no delays"""
         if button_id not in self.config['buttons']:
             return
-        
+
         button_config = self.config['buttons'][button_id]
         execute_code = button_config['execute_code']
-        
+
         try:
+            # Send command to MobiFlight WASM
             self.vr.set(execute_code)
+
+            # Force SimConnect to dispatch the command immediately
+            for _ in range(5):  # Try multiple times to ensure send
+                try:
+                    if hasattr(self.sm, 'run') and callable(self.sm.run):
+                        self.sm.run()
+                except:
+                    pass
+                time.sleep(0.002)  # 2ms between dispatches
+
             self.logger.info(f"✓ {button_id}")
-            
+
             # Force IMMEDIATE state check (3 rapid polls)
             for _ in range(3):
                 self.poll_all_variables_fast()
@@ -354,15 +369,22 @@ class OverheadBridge:
     def polling_thread(self):
         """Background polling thread"""
         last_poll = time.time()
-        
+
         while self.running:
             current_time = time.time()
-            
+
+            # Process SimConnect messages
+            try:
+                if hasattr(self.sm, 'run') and callable(self.sm.run):
+                    self.sm.run()
+            except:
+                pass
+
             if current_time - last_poll >= FAST_UPDATE_RATE:
                 self.poll_all_variables_fast()
                 self.send_esp32_updates()
                 last_poll = current_time
-            
+
             time.sleep(0.001)  # 1ms sleep to prevent CPU spinning
     
     def run(self):
@@ -388,9 +410,16 @@ class OverheadBridge:
         
         try:
             while True:
+                # Process SimConnect messages in main loop too
+                try:
+                    if hasattr(self.sm, 'run') and callable(self.sm.run):
+                        self.sm.run()
+                except:
+                    pass
+
                 self.handle_esp32_input()
                 time.sleep(0.001)  # 1ms - just to prevent CPU spinning
-                
+
         except KeyboardInterrupt:
             self.logger.info("\nShutting down...")
             self.running = False

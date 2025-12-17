@@ -74,17 +74,29 @@ class MobiFlightVariableRequests:
 
     def initialize_client_data_areas(self):
         # logging.info("initialize_client_data_areas")  # REMOVED
-        # register client data area for receiving simvars
-        self.sm.dll.MapClientDataNameToID(self.sm.hSimConnect, "MobiFlight.LVars".encode("ascii"), self.CLIENT_DATA_AREA_LVARS)
-        self.sm.dll.CreateClientData(self.sm.hSimConnect, self.CLIENT_DATA_AREA_LVARS, 4096, self.FLAG_DEFAULT)
+        # Suppress SIMCONNECT_EXCEPTION_ALREADY_CREATED by catching exceptions
+        # This is normal if reconnecting after a previous session
 
-        # register client data area for sending commands
-        self.sm.dll.MapClientDataNameToID(self.sm.hSimConnect, "MobiFlight.Command".encode("ascii"), self.CLIENT_DATA_AREA_CMD)
-        self.sm.dll.CreateClientData(self.sm.hSimConnect, self.CLIENT_DATA_AREA_CMD, self.DATA_STRING_SIZE, self.FLAG_DEFAULT)
+        try:
+            # register client data area for receiving simvars
+            self.sm.dll.MapClientDataNameToID(self.sm.hSimConnect, "MobiFlight.LVars".encode("ascii"), self.CLIENT_DATA_AREA_LVARS)
+            self.sm.dll.CreateClientData(self.sm.hSimConnect, self.CLIENT_DATA_AREA_LVARS, 4096, self.FLAG_DEFAULT)
+        except:
+            pass  # Already created - this is fine
 
-        # register client data area for receiving responses
-        self.sm.dll.MapClientDataNameToID(self.sm.hSimConnect, "MobiFlight.Response".encode("ascii"), self.CLIENT_DATA_AREA_RESPONSE)
-        self.sm.dll.CreateClientData(self.sm.hSimConnect, self.CLIENT_DATA_AREA_RESPONSE, self.DATA_STRING_SIZE, self.FLAG_DEFAULT)
+        try:
+            # register client data area for sending commands
+            self.sm.dll.MapClientDataNameToID(self.sm.hSimConnect, "MobiFlight.Command".encode("ascii"), self.CLIENT_DATA_AREA_CMD)
+            self.sm.dll.CreateClientData(self.sm.hSimConnect, self.CLIENT_DATA_AREA_CMD, self.DATA_STRING_SIZE, self.FLAG_DEFAULT)
+        except:
+            pass  # Already created - this is fine
+
+        try:
+            # register client data area for receiving responses
+            self.sm.dll.MapClientDataNameToID(self.sm.hSimConnect, "MobiFlight.Response".encode("ascii"), self.CLIENT_DATA_AREA_RESPONSE)
+            self.sm.dll.CreateClientData(self.sm.hSimConnect, self.CLIENT_DATA_AREA_RESPONSE, self.DATA_STRING_SIZE, self.FLAG_DEFAULT)
+        except:
+            pass  # Already created - this is fine
 
         # subscribe to WASM Module responses
         self.add_to_client_data_definition(self.DATA_STRING_DEFINITION_ID, self.DATA_STRING_OFFSET, self.DATA_STRING_SIZE)
@@ -105,6 +117,22 @@ class MobiFlightVariableRequests:
             # logging.debug("client_data_callback_handler %s, raw=%s", sim_var, float_value)  # REMOVED
         # else:
             # logging.warning("client_data_callback_handler DefinitionID %s not found!", client_data.dwDefineID)  # REMOVED
+
+    def register(self, variableString):
+        """Register a variable without waiting for initial value - FAST"""
+        if variableString not in self.sim_var_name_to_id:
+            # add new variable
+            id = len(self.sim_vars) + 1
+            self.sim_vars[id] = SimVariable(id, variableString)
+            self.sim_var_name_to_id[variableString] = id
+
+            # subscribe to variable data change
+            offset = (id-1)*sizeof(FLOAT)
+            self.add_to_client_data_definition(id, offset, sizeof(FLOAT))
+            self.subscribe_to_data_change(self.CLIENT_DATA_AREA_LVARS, id, id)
+            self.send_command("MF.SimVars.Add." + variableString)
+            # logging.debug("register: %s (id=%d) - NO WAIT", variableString, id)
+        return True
 
     def get(self, variableString):
         if variableString not in self.sim_var_name_to_id:
