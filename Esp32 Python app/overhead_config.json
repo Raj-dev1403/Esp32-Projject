@@ -1,0 +1,155 @@
+{
+  "buttons": {
+    "BAT1": {
+      "execute_code": "(L:S_OH_ELEC_BAT1) ! (>L:S_OH_ELEC_BAT1)",
+      "state_vars": {
+        "switch": "(L:S_OH_ELEC_BAT1)",
+        "fault": "(L:I_OH_ELEC_BAT1_U)"
+      },
+      "logic": {"type": "battery"}
+    },
+    "BAT2": {
+      "execute_code": "(L:S_OH_ELEC_BAT2) ! (>L:S_OH_ELEC_BAT2)",
+      "state_vars": {
+        "switch": "(L:S_OH_ELEC_BAT2)",
+        "fault": "(L:I_OH_ELEC_BAT2_U)"
+      },
+      "logic": {"type": "battery"}
+    },
+    "EXT_PWR": {
+      "execute_code": "(L:S_OH_ELEC_EXT_PWR) ++ (>L:S_OH_ELEC_EXT_PWR)",
+      "state_vars": {
+        "upper": "(L:I_OH_ELEC_EXT_PWR_U)",
+        "lower": "(L:I_OH_ELEC_EXT_PWR_L)"
+      },
+      "logic": {"type": "ext_power"}
+    },
+    "FUEL_L1": {
+      "execute_code": "(L:S_OH_FUEL_LEFT_1) ! (>L:S_OH_FUEL_LEFT_1)",
+      "state_vars": {
+        "switch": "(L:S_OH_FUEL_LEFT_1)",
+        "fault": "(L:I_OH_FUEL_LEFT_1_U)"
+      },
+      "logic": {"type": "fuel_pump"}
+    },
+    "FUEL_L2": {
+      "execute_code": "(L:S_OH_FUEL_LEFT_2) ! (>L:S_OH_FUEL_LEFT_2)",
+      "state_vars": {
+        "switch": "(L:S_OH_FUEL_LEFT_2)",
+        "fault": "(L:I_OH_FUEL_LEFT_2_U)"
+      },
+      "logic": {"type": "fuel_pump"}
+    },
+    "FUEL_CTR1": {
+      "execute_code": "(L:S_OH_FUEL_CENTER_1) ! (>L:S_OH_FUEL_CENTER_1)",
+      "state_vars": {
+        "switch": "(L:S_OH_FUEL_CENTER_1)",
+        "fault": "(L:I_OH_FUEL_CENTER_1_U)"
+      },
+      "logic": {"type": "fuel_pump"}
+    },
+    "FUEL_CTR2": {
+      "execute_code": "(L:S_OH_FUEL_CENTER_2) ! (>L:S_OH_FUEL_CENTER_2)",
+      "state_vars": {
+        "switch": "(L:S_OH_FUEL_CENTER_2)",
+        "fault": "(L:I_OH_FUEL_CENTER_2_U)"
+      },
+      "logic": {"type": "fuel_pump"}
+    },
+    "FUEL_R1": {
+      "execute_code": "(L:S_OH_FUEL_RIGHT_1) ! (>L:S_OH_FUEL_RIGHT_1)",
+      "state_vars": {
+        "switch": "(L:S_OH_FUEL_RIGHT_1)",
+        "fault": "(L:I_OH_FUEL_RIGHT_1_U)"
+      },
+      "logic": {"type": "fuel_pump"}
+    },
+    "FUEL_R2": {
+      "execute_code": "(L:S_OH_FUEL_RIGHT_2) ! (>L:S_OH_FUEL_RIGHT_2)",
+      "state_vars": {
+        "switch": "(L:S_OH_FUEL_RIGHT_2)",
+        "fault": "(L:I_OH_FUEL_RIGHT_2_U)"
+      },
+      "logic": {"type": "fuel_pump"}
+    },
+    "APU_MST": {
+      "execute_code": "(L:S_OH_APU_MASTER) ! (>L:S_OH_APU_MASTER)",
+      "state_vars": {
+        "on": "(L:S_OH_APU_MASTER)",
+        "fault": "(L:I_OH_APU_MASTER_FAULT)"
+      },
+      "logic": {"type": "apu_master"}
+    },
+    "APU_STRT": {
+      "execute_code": "(L:S_OH_APU_START) ++ (>L:S_OH_APU_START)",
+      "state_vars": {
+        "on": "(L:S_OH_APU_START)",
+        "available": "(L:I_OH_APU_START_AVAIL)"
+      },
+      "logic": {"type": "apu_start"}
+    },
+    "APU_BLEED": {
+      "execute_code": "(L:S_OH_BLEED_APU) ! (>L:S_OH_BLEED_APU)",
+      "state_vars": {
+        "on": "(L:S_OH_BLEED_APU)",
+        "fault": "(L:I_OH_BLEED_APU_FAULT)"
+      },
+      "logic": {"type": "apu_master"}
+    },
+    "PACK1": {
+      "execute_code": "(L:S_OH_AIRCOND_PACK_1) ! (>L:S_OH_AIRCOND_PACK_1)",
+      "state_vars": {
+        "on": "(L:S_OH_AIRCOND_PACK_1)",
+        "fault": "(L:I_OH_AIRCOND_PACK_1_FAULT)"
+      },
+      "logic": {"type": "pack"}
+    },
+    "PACK2": {
+      "execute_code": "(L:S_OH_AIRCOND_PACK_2) ! (>L:S_OH_AIRCOND_PACK_2)",
+      "state_vars": {
+        "on": "(L:S_OH_AIRCOND_PACK_2)",
+        "fault": "(L:I_OH_AIRCOND_PACK_2_FAULT)"
+      },
+      "logic": {"type": "pack"}
+    },
+    "WING_ICE": {
+      "execute_code": "(L:S_OH_ANTI_ICE_WING) ! (>L:S_OH_ANTI_ICE_WING)",
+      "state_vars": {
+        "on": "(L:S_OH_ANTI_ICE_WING)",
+        "fault": "(L:I_OH_ANTI_ICE_WING_FAULT)"
+      },
+      "logic": {"type": "anti_ice"}
+    },
+    "ENG1_ICE": {
+      "execute_code": "(L:S_OH_ANTI_ICE_ENG_1) ! (>L:S_OH_ANTI_ICE_ENG_1)",
+      "state_vars": {
+        "on": "(L:S_OH_ANTI_ICE_ENG_1)",
+        "fault": "(L:I_OH_ANTI_ICE_ENG_1_FAULT)"
+      },
+      "logic": {"type": "anti_ice"}
+    },
+    "ENG2_ICE": {
+      "execute_code": "(L:S_OH_ANTI_ICE_ENG_2) ! (>L:S_OH_ANTI_ICE_ENG_2)",
+      "state_vars": {
+        "on": "(L:S_OH_ANTI_ICE_ENG_2)",
+        "fault": "(L:I_OH_ANTI_ICE_ENG_2_FAULT)"
+      },
+      "logic": {"type": "anti_ice"}
+    },
+    "OXYGEN": {
+      "execute_code": "(L:S_OH_CREW_OXY) ! (>L:S_OH_CREW_OXY)",
+      "state_vars": {
+        "on": "(L:S_OH_CREW_OXY)"
+      },
+      "logic": {"type": "oxygen"}
+    },
+    "GPWS": {
+      "execute_code": "(L:S_OH_GPWS_SYS) ! (>L:S_OH_GPWS_SYS)",
+      "state_vars": {
+        "off": "(L:S_OH_GPWS_SYS)",
+        "fault": "(L:I_OH_GPWS_SYS_FAULT)"
+      },
+      "logic": {"type": "gpws"}
+    }
+  }
+}
